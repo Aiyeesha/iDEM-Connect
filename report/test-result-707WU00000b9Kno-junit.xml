@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+    <testsuite name="force.apex" timestamp="2025-09-01T15:11:12.000Z" hostname="https://playful-wolf-6yoc2r-dev-ed.trailblaze.my.salesforce.com" tests="23" failures="0"  errors="0"  time="7.47">
+        <properties>
+            <property name="outcome" value="Successful"/>
+            <property name="testsRan" value="23"/>
+            <property name="passing" value="23"/>
+            <property name="failing" value="0"/>
+            <property name="skipped" value="0"/>
+            <property name="passRate" value="100%"/>
+            <property name="failRate" value="0%"/>
+            <property name="testStartTime" value="Mon Sep 01 2025 17:11:12"/>
+            <property name="testSetupTimeInMs" value="0"/>
+            <property name="testExecutionTime" value="7.47 s"/>
+            <property name="testTotalTime" value="7.47 s"/>
+            <property name="commandTime" value="0.43 s"/>
+            <property name="hostname" value="https://playful-wolf-6yoc2r-dev-ed.trailblaze.my.salesforce.com"/>
+            <property name="orgId" value="00DWU00000NXJJb2AP"/>
+            <property name="username" value="ai.dahoumane@playful-wolf-6yoc2r.com"/>
+            <property name="testRunId" value="707WU00000b9Kno"/>
+            <property name="userId" value="005WU00000ONZ90YAH"/>
+            <property name="coveredLines" value="141"/>
+            <property name="testRunCoverage" value="91%"/>
+            <property name="orgWideCoverage" value="90%"/>
+        </properties>
+        <testcase name="test_AccountActivatedOnOrderInsert" classname="OrderInsertionHandlerTest" time="0.39">
+        </testcase>
+        <testcase name="test_handlePostInsert_guardNullAndEmpty" classname="OrderInsertionHandlerTest" time="0.01">
+        </testcase>
+        <testcase name="test_handlePostInsert_logsOnUpdateError" classname="OrderInsertionHandlerTest" time="0.62">
+        </testcase>
+        <testcase name="test_AccountRemainsActiveIfOtherOrdersExist" classname="OrderDeletionHandlerTest" time="0.95">
+        </testcase>
+        <testcase name="test_DeactivateAccountWhenAllOrdersDeleted" classname="OrderDeletionHandlerTest" time="0.34">
+        </testcase>
+        <testcase name="test_HandlePostDelete_WithEmptyList_EarlyReturn" classname="OrderDeletionHandlerTest" time="0.01">
+        </testcase>
+        <testcase name="cleanup_afterTests" classname="OrderValidationHandlerTest" time="0.06">
+        </testcase>
+        <testcase name="test_OrderWithOrderItems_shouldSucceed" classname="OrderValidationHandlerTest" time="0.57">
+        </testcase>
+        <testcase name="test_OrderWithoutOrderItems_shouldFail" classname="OrderValidationHandlerTest" time="0.28">
+        </testcase>
+        <testcase name="test_RG01_Mass_MixedSaveResults" classname="OrderValidationHandlerTest" time="0.75">
+        </testcase>
+        <testcase name="test_Scheduler_HelperAndExecute" classname="AccountReminderSchedulerTest" time="0.06">
+        </testcase>
+        <testcase name="test_Scheduler_TriggersBatch" classname="AccountReminderSchedulerTest" time="0.08">
+        </testcase>
+        <testcase name="deleteTestData" classname="TestDataFactory" time="0.07">
+        </testcase>
+        <testcase name="test_ActivityAndReminderDates_AreJPlus5" classname="AccountReminderBatchTest" time="0.34">
+        </testcase>
+        <testcase name="test_Bulk_250Accounts" classname="AccountReminderBatchTest" time="1.43">
+        </testcase>
+        <testcase name="test_CreatesReminder_WhenNoOrderAndNoCall" classname="AccountReminderBatchTest" time="0.18">
+        </testcase>
+        <testcase name="test_Dedupe_UsingAutoFlag_True_BlocksCreation" classname="AccountReminderBatchTest" time="0.19">
+        </testcase>
+        <testcase name="test_SchedulerLikeExecution" classname="AccountReminderBatchTest" time="0.18">
+        </testcase>
+        <testcase name="test_Skips_WhenAccountHasOrder" classname="AccountReminderBatchTest" time="0.20">
+        </testcase>
+        <testcase name="test_Skips_WhenAutoClosedOldCallExists" classname="AccountReminderBatchTest" time="0.19">
+        </testcase>
+        <testcase name="test_Skips_WhenManualOpenCallExists" classname="AccountReminderBatchTest" time="0.19">
+        </testcase>
+        <testcase name="test_StripInaccessible_Creatable" classname="AccountReminderBatchTest" time="0.20">
+        </testcase>
+        <testcase name="test_TaskHasOwner_Fallback" classname="AccountReminderBatchTest" time="0.18">
+        </testcase>
+    </testsuite>
+</testsuites>

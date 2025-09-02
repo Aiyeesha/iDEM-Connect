@@ -1,0 +1,57 @@
+=== Test Results
+TEST NAME                                                                 OUTCOME  MESSAGE  RUNTIME (MS)
+────────────────────────────────────────────────────────────────────────  ───────  ───────  ────────────
+OrderInsertionHandlerTest.test_AccountActivatedOnOrderInsert              Pass              386         
+OrderInsertionHandlerTest.test_handlePostInsert_guardNullAndEmpty         Pass              11          
+OrderInsertionHandlerTest.test_handlePostInsert_logsOnUpdateError         Pass              618         
+OrderDeletionHandlerTest.test_AccountRemainsActiveIfOtherOrdersExist      Pass              952         
+OrderDeletionHandlerTest.test_DeactivateAccountWhenAllOrdersDeleted       Pass              339         
+OrderDeletionHandlerTest.test_HandlePostDelete_WithEmptyList_EarlyReturn  Pass              14          
+OrderValidationHandlerTest.cleanup_afterTests                             Pass              62          
+OrderValidationHandlerTest.test_OrderWithOrderItems_shouldSucceed         Pass              573         
+OrderValidationHandlerTest.test_OrderWithoutOrderItems_shouldFail         Pass              275         
+OrderValidationHandlerTest.test_RG01_Mass_MixedSaveResults                Pass              746         
+AccountReminderSchedulerTest.test_Scheduler_HelperAndExecute              Pass              64          
+AccountReminderSchedulerTest.test_Scheduler_TriggersBatch                 Pass              83          
+TestDataFactory.deleteTestData                                            Pass              71          
+AccountReminderBatchTest.test_ActivityAndReminderDates_AreJPlus5          Pass              338         
+AccountReminderBatchTest.test_Bulk_250Accounts                            Pass              1432        
+AccountReminderBatchTest.test_CreatesReminder_WhenNoOrderAndNoCall        Pass              181         
+AccountReminderBatchTest.test_Dedupe_UsingAutoFlag_True_BlocksCreation    Pass              192         
+AccountReminderBatchTest.test_SchedulerLikeExecution                      Pass              179         
+AccountReminderBatchTest.test_Skips_WhenAccountHasOrder                   Pass              197         
+AccountReminderBatchTest.test_Skips_WhenAutoClosedOldCallExists           Pass              194         
+AccountReminderBatchTest.test_Skips_WhenManualOpenCallExists              Pass              189         
+AccountReminderBatchTest.test_StripInaccessible_Creatable                 Pass              195         
+AccountReminderBatchTest.test_TaskHasOwner_Fallback                       Pass              183         
+
+
+=== Apex Code Coverage by Class
+CLASSES                   PERCENT  UNCOVERED LINES      
+────────────────────────  ───────  ─────────────────────
+OrderTrigger              100%                          
+AppConfig                 100%                          
+AccountReminderBatch      86%      61,84,105,135,173,...
+OrderDeletionHandler      95%      40                   
+OrderValidationHandler    97%      32                   
+AccountReminderScheduler  100%                          
+OrderInsertionHandler     91%      22,29                
+
+
+
+
+=== Test Summary
+NAME                 VALUE                               
+───────────────────  ────────────────────────────────────
+Outcome              Passed                              
+Tests Ran            23                                  
+Pass Rate            100%                                
+Fail Rate            0%                                  
+Skip Rate            0%                                  
+Test Run Id          707WU00000b9Kno                     
+Test Setup Time      0 ms                                
+Test Execution Time  7474 ms                             
+Test Total Time      7474 ms                             
+Org Id               00DWU00000NXJJb2AP                  
+Username             ai.dahoumane@playful-wolf-6yoc2r.com
+Org Wide Coverage    90%                                 
