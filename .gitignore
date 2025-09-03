@@ -1,0 +1,28 @@
+# Salesforce DX / VS Code
+.sfdx/
+.vscode/
+.idea/
+*.log
+.log/
+.cache/
+.sf/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node/Tooling (si présents)
+node_modules/
+dist/
+build/
+tmp/
+
+# Salesforce generated
+**/profiles/*
+**/wave/
+**/staticresources/*-meta.xml
+
+# Local env
+.env
+.env.*
+.local
