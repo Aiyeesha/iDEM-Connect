@@ -95,8 +95,7 @@ force-app/
       └─ objects/
          ├─ Account/fields/Active__c.field-meta.xml
          └─ Task/fields/Auto_Created__c.field-meta.xml
-         # Optionnel si versionnée :
-         # Order/validationRules/Require_Contract.validationRule-meta.xml
+         
 ```
 
 ---
