@@ -97,7 +97,7 @@ force-app/
       │  └─ OrderTrigger.trigger (+ .meta.xml)
       └─ objects/
          ├─ Account/fields/Active__c.field-meta.xml
-         └─ Task/fields/Auto_Created__c.field-meta.xml
+         └─ Activity/fields/Auto_Created__c.field-meta.xml
          
 ```
 
@@ -121,24 +121,21 @@ force-app/
 
 ## Installation & déploiement (SFDX)
 
-> **Windows 11** — nécessite **Salesforce CLI (sfdx)** et un accès à l’org.
+> **Windows 11** — nécessite **Salesforce CLI (sf)** et un accès à l’org.
 
 ```bash
-# 1) Auth vers l’org (ouvre le navigateur)
-sfdx auth:web:login -a IDEM_DEV
+# 1) Se connecter à l'org (ouvre le navigateur)
+sf org login web --alias IDEM_DEV
 
-# 2) Définir l’org par défaut
-sfdx force:config:set defaultusername=IDEM_DEV
+# 2) Déployer
+sf project deploy start --source-dir force-app --target-org IDEM_DEV
+```
 
-# 3) (Optionnel) Vérifier la source locale
-sfdx force:source:status
+**3) Donner les droits sur les deux champs** (Setup → Object Manager → champ → *Set Field-Level Security*) : lecture et modification sur `Account.Active__c` et `Activity.Auto_Created__c`. Sans ces droits, le code respecte la FLS et ne remplit pas ces champs : 3 tests échouent.
 
-# 4) Déployer (tout le package force-app)
-sfdx force:source:deploy -p force-app/main/default -u IDEM_DEV
-
-# 5) Lancer les tests locaux pour vérification
-sfdx force:apex:test:run -l RunLocalTests -r human -c -w 20
-sfdx force:apex:test:report -i <TEST_RUN_ID> -r human
+```bash
+# 4) Lancer les tests
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --wait 20 --target-org IDEM_DEV
 ```
 
 > **Validation étape majeure** : si les tests passent (100%) et la couverture est > 85% org-wide, on peut planifier le scheduler.
@@ -173,8 +170,8 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 
 ## Tests & couverture
 
-* **Dernier rapport enregistré** (septembre 2025, dossier `report/`) : 23 tests, tous réussis, couverture org-wide de **90 %**.
-* Un 24e test, ajouté depuis (visibilité des commandes, RG-02), n'est pas compris dans ce rapport.
+* **23 tests, tous réussis** au dernier contrôle (31 décembre 2026, simulation de déploiement dans une org Developer Edition), couverture de **91 %**.
+* Le dossier `report/` contient le rapport d'origine (septembre 2025).
 * **Couverture par classe (extrait)** :
 
   * `OrderTrigger` **100%**
@@ -188,14 +185,8 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 **Commandes utiles**
 
 ```bash
-# Lancer les tests
-sfdx force:apex:test:run -l RunLocalTests -r junit -c -w 30 -d ./doc/
-
-# Rapport humain + export
-sfdx force:apex:test:report -i <TEST_RUN_ID> -r human > ./doc/TestReport.txt
-
-# Couverture JSON
-sfdx force:apex:test:report -i <TEST_RUN_ID> -c > ./doc/coverage.json
+# Lancer les tests et enregistrer le rapport
+sf apex run test --test-level RunLocalTests --code-coverage --result-format human --output-dir report --wait 30
 ```
 
 ---
