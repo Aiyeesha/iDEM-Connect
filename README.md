@@ -1,5 +1,7 @@
 # iDEM Connect — Backend Apex (RG-01 / RG-02 / RG-03)
 
+> **Projet de formation** OpenClassrooms (titre RNCP niveau 6), réalisé sur un scénario d'entreprise fictif. Ce n'est pas une mission client.
+
 > Backend **Salesforce Apex** pour iDEM Connect (FAI international) afin de **sécuriser l’activation des Orders**, **synchroniser l’état des Accounts** et **automatiser les relances commerciales** (Tasks “Call” J+5).
 
 ## TL;DR
@@ -84,7 +86,8 @@ force-app/
       │  ├─ OrderDeletionHandler.cls (+ .meta.xml)
       │  ├─ AccountReminderBatch.cls (+ .meta.xml)
       │  ├─ AccountReminderScheduler.cls (+ .meta.xml)
-      │  ├─ TestDataFactory.cls (@isTest) (+ .meta.xml)
+      │  └─ TestDataFactory.cls (@isTest) (+ .meta.xml)
+      ├─ test/
       │  ├─ OrderValidationHandlerTest.cls (+ .meta.xml)
       │  ├─ OrderInsertionHandlerTest.cls (+ .meta.xml)
       │  ├─ OrderDeletionHandlerTest.cls (+ .meta.xml)
@@ -161,8 +164,8 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 
 ## Sécurité (CRUD/FLS/Sharing)
 
-* **with sharing** sur les classes métier.
-* **Lecture sécurisée** : `WITH SECURITY_ENFORCED` lorsqu’applicable (requête simple), sinon **vérifs explicites** (`Task.isAccessible`, accès champs) avant **agrégats GROUP BY**.
+* **with sharing** sur les classes métier. Exception : le comptage des commandes restantes (RG-02) est en **without sharing**, car la règle porte sur toutes les commandes du compte, même celles que l'utilisateur ne voit pas.
+* **Lecture sécurisée** : `WITH SECURITY_ENFORCED` sur la requête du batch ; **vérifs explicites** (`Task.isAccessible`, accès champs) sur la dé-duplication, car cette clause ne contrôle pas les champs utilisés seulement dans le `WHERE`.
 * **Écriture sécurisée** : `isCreateable`/`isUpdateable` + `Security.stripInaccessible(CREATABLE/UPDATABLE)`.
 * **Gouvernance** : **aucun SOQL/DML en boucle**, agrégats, `Database.insert(..., false)` (résilience), batch en **QueryLocator**.
 
@@ -170,8 +173,8 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 
 ## Tests & couverture
 
-* **Nombre de tests** : 23 (tous **passent**).
-* **Couverture org-wide** : **\~90%** (selon dernier run).
+* **Dernier rapport enregistré** (septembre 2025, dossier `report/`) : 23 tests, tous réussis, couverture org-wide de **90 %**.
+* Un 24e test, ajouté depuis (visibilité des commandes, RG-02), n'est pas compris dans ce rapport.
 * **Couverture par classe (extrait)** :
 
   * `OrderTrigger` **100%**
@@ -220,7 +223,7 @@ sfdx force:apex:test:report -i <TEST_RUN_ID> -c > ./doc/coverage.json
 4. **Dédoublonnage** : si une “Call” existe déjà → **aucune Task** créée.
 
 > **Paramètres** dans `AppConfig` :
-> `TASK_SUBJECT = 'Call'`, `TASK_STATUS = 'Nouvelle'`, `TASK_PRIORITY = 'Normal'`, `REMINDER_DAYS = 5`, `DEDUP_USING_AUTO_FLAG = false` (par défaut).
+> `TASK_SUBJECT = 'Call'`, `TASK_STATUS = 'Nouvelle'`, `TASK_PRIORITY = 'Normal'`, `REMINDER_DAYS = 5`, `DEDUPE_USING_AUTO_FLAG = false` (par défaut).
 
 ---
 
@@ -228,6 +231,8 @@ sfdx force:apex:test:report -i <TEST_RUN_ID> -c > ./doc/coverage.json
 
 * **Transition ciblée** RG-01 : **Draft → Activated/Active** (volontairement stricte).
   → Évolution possible : couvrir d’autres transitions si nécessaire.
+* **RG-02** : `Active__c` n'est pas recalculé quand une commande est restaurée depuis la corbeille ou déplacée vers un autre compte.
+  → Évolution : traiter `after undelete` et `after update` dans `OrderTrigger`.
 * **Config sans CMDT/PS** (choix projet/mentor) : `AppConfig` centralise les constantes.
   → Évolution : CMDT pour activer/désactiver la dé-dup “auto-only” en prod.
 * **Logs** : journaux `System.debug` pour erreurs partielles (batch insert/update).

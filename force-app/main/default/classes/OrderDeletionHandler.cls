@@ -13,15 +13,7 @@ public with sharing class OrderDeletionHandler {
         if (accountIds.isEmpty()) return;
 
         // 2) Quels Accounts ont ENCORE au moins un Order ?
-        Set<Id> stillHasOrders = new Set<Id>();
-        for (AggregateResult ar : [
-            SELECT AccountId acct, COUNT(Id) cnt
-            FROM Order
-            WHERE AccountId IN :accountIds
-            GROUP BY AccountId
-        ]) {
-            stillHasOrders.add((Id)ar.get('acct'));
-        }
+        Set<Id> stillHasOrders = new OrderCounter().find(accountIds);
 
         // 3) Préparer les mises à jour
         List<Account> toUpdate = new List<Account>();
@@ -41,5 +33,28 @@ public with sharing class OrderDeletionHandler {
         }
         SObjectAccessDecision dec = Security.stripInaccessible(AccessType.UPDATABLE, toUpdate);
         Database.update(dec.getRecords(), /*allOrNone*/ false);
+    }
+
+    /**
+     * Comptage en `without sharing` : la règle porte sur TOUTES les commandes du
+     * compte. Avec `with sharing`, un utilisateur qui n'en voit qu'une partie
+     * désactiverait à tort un compte qui a encore des commandes.
+     * Ne renvoie que des Ids de comptes, aucune donnée de commande.
+     */
+    @TestVisible
+    private without sharing class OrderCounter {
+        @TestVisible
+        private Set<Id> find(Set<Id> accountIds) {
+            Set<Id> result = new Set<Id>();
+            for (AggregateResult ar : [
+                SELECT AccountId acct
+                FROM Order
+                WHERE AccountId IN :accountIds
+                GROUP BY AccountId
+            ]) {
+                result.add((Id) ar.get('acct'));
+            }
+            return result;
+        }
     }
 }

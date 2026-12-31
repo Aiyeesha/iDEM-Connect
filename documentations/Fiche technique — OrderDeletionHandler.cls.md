@@ -11,7 +11,7 @@
 | **Règle métier concernée** | RG-02 — Décocher `Account.Active__c` si tous les `Order` sont supprimés |
 | **Objet Salesforce ciblé** | `Order`, indirectement `Account`                                        |
 | **Déclenchée par**         | `OrderTrigger` (`after delete`)                                         |
-| **Visibilité**             | `public with sharing`                                                   |
+| **Visibilité**             | `public with sharing` ; comptage des commandes en `without sharing`     |
 | **Dépendances directes**   | `Order`, `Account`, `Security.stripInaccessible()`                      |
 | **Appelée dans les tests** | `OrderDeletionHandlerTest`                                              |
 | **Code Coverage**          | ✅ 95 %                                                                  |
@@ -69,6 +69,7 @@ public static void handlePostDelete(List<Order> deletedOrders)
 
 * ✅ Tous les `Order` supprimés → `Active__c = false`
 * ✅ Un seul `Order` supprimé → `Active__c` reste coché
+* ✅ Commandes invisibles pour l'utilisateur → elles sont quand même comptées
 * ✅ `deletedOrders` vide → early return couvert
 * ✅ FLS non suffisant → mise à jour ignorée, loguée
 

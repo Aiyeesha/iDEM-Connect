@@ -70,4 +70,32 @@ static void test_DeactivateAccountWhenAllOrdersDeleted() {
         Test.stopTest();
         System.assert(true, 'Early return couvert');
     }
+
+    /**
+     * Régression : les commandes restantes sont comptées même si l'utilisateur
+     * ne les voit pas, sinon le compte serait désactivé à tort. Ce test est
+     * significatif quand le partage des comptes ou des commandes est privé.
+     */
+    @isTest
+    static void test_RemainingOrdersAreCounted_EvenWhenNotVisible() {
+        List<Account> accounts = TestDataFactory.createAccounts(1, 'Compte RG02-Sharing');
+        List<Contract> contracts = TestDataFactory.createContracts(accounts, Date.today(), 'Draft');
+        TestDataFactory.createOrders(contracts, 1, 'Draft');
+
+        // runAs : évite l'erreur « mixed DML » (User + Account dans la même transaction)
+        User otherUser;
+        System.runAs(new User(Id = UserInfo.getUserId())) {
+            otherUser = TestDataFactory.createTestUser('rg02share', false);
+        }
+
+        Set<Id> found;
+        Test.startTest();
+        System.runAs(otherUser) {
+            found = new OrderDeletionHandler.OrderCounter().find(new Set<Id>{ accounts[0].Id });
+        }
+        Test.stopTest();
+
+        System.assert(found.contains(accounts[0].Id),
+            'Le compte a encore une commande : il ne doit pas être considéré comme sans commande.');
+    }
 }

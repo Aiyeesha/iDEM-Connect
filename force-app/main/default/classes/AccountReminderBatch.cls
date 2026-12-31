@@ -15,9 +15,8 @@ global with sharing class AccountReminderBatch implements Database.Batchable<SOb
     // START : sélectionne les Accounts sans Order
     // -------------------------------------------------
     global Database.QueryLocator start(Database.BatchableContext bc) {
-        // ⚠️ Ici, `WITH SECURITY_ENFORCED` est en général supporté sur une requête simple.
-        // Si jamais ta compilation échouait ici aussi, supprime `WITH SECURITY_ENFORCED`
-        // et ajoute un early-return basé sur isAccessible() (comme on le fait pour Task).
+        // `WITH SECURITY_ENFORCED` contrôle les champs du SELECT et l'objet du FROM,
+        // pas les filtres du WHERE (contrôlés à la main sur Task, plus bas).
         return Database.getQueryLocator([
             SELECT Id, OwnerId
             FROM Account
