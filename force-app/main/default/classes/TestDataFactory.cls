@@ -249,7 +249,6 @@ public class TestDataFactory {
     // 🧼 4. NETTOYAGE DES DONNÉES TEST
     // =============================
 
-    @isTest
     public static void deleteTestData() {
         delete [SELECT Id FROM Task];
         delete [SELECT Id FROM OrderItem];
