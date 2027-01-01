@@ -78,10 +78,22 @@ static void test_OrderWithOrderItems_shouldSucceed() {
     System.assertEquals('Activated', orders[0].Status, '✅ L’Order avec produit a bien été activé');
 }
     /**
-     * 🧼 Nettoyage des données après exécution
+     * Un Order sans produit reste modifiable tant qu'il n'est pas activé.
      */
     @isTest
-    static void cleanup_afterTests() {
-        TestDataFactory.deleteTestData();
+    static void test_DraftOrderWithoutItems_canStillBeEdited() {
+        List<Account> accounts = TestDataFactory.createAccounts(1, 'Client RG01 brouillon');
+        List<Contract> contracts = TestDataFactory.createContracts(accounts, Date.today(), 'Draft');
+        List<Order> orders = TestDataFactory.createOrders(contracts, 1, 'Draft');
+
+        Test.startTest();
+        orders[0].Description = 'Commande à compléter';
+        Database.SaveResult sr = Database.update(orders[0], false);
+        Test.stopTest();
+
+        System.assertEquals(true, sr.isSuccess(), 'La règle ne doit bloquer que l\'activation');
+        Order saved = [SELECT Status, Description FROM Order WHERE Id = :orders[0].Id];
+        System.assertEquals('Draft', saved.Status);
+        System.assertEquals('Commande à compléter', saved.Description);
     }
 }

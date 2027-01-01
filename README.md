@@ -170,7 +170,7 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 
 ## Tests & couverture
 
-* **23 tests, tous réussis** au dernier contrôle (31 décembre 2026, simulation de déploiement dans une org Developer Edition), couverture de **91 %**.
+* **23 tests, tous réussis** au dernier contrôle (1er janvier 2027, simulation de déploiement dans une org Developer Edition), couverture de **91 %**.
 * Le dossier `report/` contient le rapport d'origine (septembre 2025).
 * **Couverture par classe (extrait)** :
 

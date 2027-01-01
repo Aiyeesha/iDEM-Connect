@@ -46,7 +46,7 @@
 
 - `createTestUser()` : création d’un utilisateur avec ou sans rôle
 - `runAsTestUser()` : exécution de tests dans un contexte `System.runAs`
-- `deleteTestData()` : nettoyage complet des données (utilisé en fin de test)
+- `deleteTestData()` : nettoyage complet des données
 
 ---
 
