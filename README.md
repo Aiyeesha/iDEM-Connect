@@ -203,6 +203,23 @@ Utiliser une org réservée aux tests : ce secret donne accès à toute l'org.
 
 La valeur va directement dans GitHub, sans s'afficher.
 
+### Déploiement automatique
+
+Après chaque fusion sur `main`, le workflow « Déploiement » installe le projet dans une org de démonstration et y lance les 23 tests. Si un test échoue, rien n'est enregistré. L'historique est visible dans l'onglet *Deployments* du dépôt.
+
+1. Créer une org Developer Edition réservée à cet usage, puis activer *Orders* et *Reduction Orders*.
+2. Enregistrer son accès dans un secret différent de celui des tests :
+
+```powershell
+sf org login web --alias idem-demo
+```
+
+```powershell
+(sf org auth show-sfdx-auth-url --target-org idem-demo --json | ConvertFrom-Json).result.sfdxAuthUrl | gh secret set DEPLOY_SFDX_AUTH_URL --repo Aiyeesha/iDEM-Connect
+```
+
+Sans ce secret, le déploiement est ignoré.
+
 ---
 
 ## Utilisation / Vérifications rapides

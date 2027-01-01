@@ -1,13 +1,15 @@
-// Résume le JSON de « sf project deploy start --dry-run --json » et échoue si un test échoue.
+// Résume le JSON de « sf project deploy start --json » et échoue si un test échoue.
+// Sans option : attend une simulation (--dry-run). Avec --deploy : attend un vrai déploiement.
 const fs = require('node:fs');
 
 const list = x => (x ? [].concat(x) : []);
+const simulation = !process.argv.includes('--deploy');
 let json;
 try {
   const text = fs.readFileSync(process.argv[2], 'utf8');
   json = JSON.parse(text.slice(text.indexOf('{')));
 } catch {
-  console.error('Résultat illisible : la simulation ne s\'est pas terminée.');
+  console.error('Résultat illisible : la commande ne s\'est pas terminée.');
   process.exit(1);
 }
 
@@ -28,9 +30,10 @@ const rows = list(tests.codeCoverage).map(c => {
 if (rows.length) out.push('', '| Classe ou trigger | Couverture |', '| --- | --- |', ...rows);
 
 const coverage = lines ? Math.round(100 * (1 - missed / lines)) : 0;
-const ok = json.status === 0 && result.checkOnly === true && run > 0 && failed === 0;
+const ok = json.status === 0 && result.checkOnly === simulation && run > 0 && failed === 0;
 if (!ok && !out.length) out.push(`- ❌ ${json.message || result.errorMessage || result.status || 'échec sans détail'}`);
-const summary = [`## Tests Apex : ${run - failed} sur ${run} réussis, ${coverage} % de couverture`, '', ...out].join('\n');
+const title = simulation ? 'Tests Apex' : ok ? 'Déploiement réussi, tests Apex' : 'Déploiement refusé, tests Apex';
+const summary = [`## ${title} : ${run - failed} sur ${run} réussis, ${coverage} % de couverture`, '', ...out].join('\n');
 console.log(summary);
 if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n');
 process.exit(ok ? 0 : 1);

@@ -1,0 +1,88 @@
+name: Déploiement
+
+# Déploie main dans l'org de démonstration, tests Apex compris. Si un test
+# échoue, rien n'est enregistré. Cette org ne sert qu'à cela : son secret,
+# DEPLOY_SFDX_AUTH_URL, est différent de celui des tests (apex.yml).
+# Sans ce secret, le déploiement est ignoré (« skipped »), pas réussi.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["force-app/**", "sfdx-project.json", "checks/**", ".github/workflows/deploy.yml"]
+
+permissions:
+  contents: read
+
+# Un seul déploiement à la fois, jamais interrompu.
+concurrency:
+  group: demo-org
+  cancel-in-progress: false
+
+jobs:
+  config:
+    name: Org de démonstration configurée ?
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          DEPLOY_SFDX_AUTH_URL: ${{ secrets.DEPLOY_SFDX_AUTH_URL }}
+        run: |
+          if [ -n "$DEPLOY_SFDX_AUTH_URL" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Secret DEPLOY_SFDX_AUTH_URL absent : rien n'est déployé. Voir README, « Déploiement automatique »."
+          fi
+
+  deploy:
+    name: Déployer dans l'org de démonstration
+    needs: config
+    if: needs.config.outputs.ready == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: org-demo
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: 22
+      - name: Installer Salesforce CLI
+        run: npm install --global --no-audit --no-fund @salesforce/cli@2.161.16
+      - name: Se connecter à l'org
+        env:
+          SFDX_AUTH_URL: ${{ secrets.DEPLOY_SFDX_AUTH_URL }}
+        run: |
+          umask 077
+          printf '%s' "$SFDX_AUTH_URL" | tr -d '\r\n' > "$RUNNER_TEMP/org.txt"
+          if ! sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/org.txt" --alias demo > /dev/null 2>&1; then
+            rm -f "$RUNNER_TEMP/org.txt"
+            echo "::error::Connexion refusée : le secret DEPLOY_SFDX_AUTH_URL est invalide ou expiré."
+            exit 1
+          fi
+          rm -f "$RUNNER_TEMP/org.txt"
+      # Droits sur les deux champs du projet : sans eux, le code respecte la FLS
+      # et ne les remplit pas.
+      - name: Ajouter les droits sur les champs
+        run: |
+          mkdir -p force-app/main/default/profiles
+          cp checks/Admin.profile-meta.xml force-app/main/default/profiles/
+      - name: Déployer et lancer les tests
+        run: |
+          sf project deploy start --source-dir force-app --target-org demo \
+            --test-level RunSpecifiedTests \
+            --tests AccountReminderBatchTest \
+            --tests AccountReminderSchedulerTest \
+            --tests OrderDeletionHandlerTest \
+            --tests OrderInsertionHandlerTest \
+            --tests OrderValidationHandlerTest \
+            --wait 15 --json > "$RUNNER_TEMP/apex.json" || true
+          node checks/apex-report.js "$RUNNER_TEMP/apex.json" --deploy
+      - name: Se déconnecter
+        if: always()
+        run: sf org logout --target-org demo --no-prompt > /dev/null 2>&1 || true
