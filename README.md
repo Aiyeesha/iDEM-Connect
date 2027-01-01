@@ -189,6 +189,20 @@ System.schedule('AccountReminderScheduler', '0 0 9 ? * MON#1', new AccountRemind
 sf apex run test --test-level RunLocalTests --code-coverage --result-format human --output-dir report --wait 30
 ```
 
+### Tests Apex sur GitHub
+
+À chaque pull request qui change le code, le contrôle « Apex » lance les tests en simulation (`--dry-run`) dans une org Salesforce. Rien n'y est enregistré. Il a besoin du secret `SFDX_AUTH_URL` ; sans lui, il est ignoré.
+
+Les droits sur les deux champs (`checks/Admin.profile-meta.xml`) sont ajoutés seulement pendant la simulation.
+
+Utiliser une org réservée aux tests : ce secret donne accès à toute l'org.
+
+```powershell
+(sf org auth show-sfdx-auth-url --target-org <alias> --json | ConvertFrom-Json).result.sfdxAuthUrl | gh secret set SFDX_AUTH_URL --repo Aiyeesha/iDEM-Connect
+```
+
+La valeur va directement dans GitHub, sans s'afficher.
+
 ---
 
 ## Utilisation / Vérifications rapides
